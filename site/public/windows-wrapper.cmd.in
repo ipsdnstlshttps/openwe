@@ -1,0 +1,7 @@
+@echo off
+setlocal DisableDelayedExpansion
+set "OPENWE_SETUP_FILE=%~f0"
+set "OPENWE_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
+if exist "%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe" set "OPENWE_PS=%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe"
+"%OPENWE_PS%" -NoLogo -NoProfile -NonInteractive -Command "$ErrorActionPreference='Stop'; try { $owFile=$env:OPENWE_SETUP_FILE; $owText=[IO.File]::ReadAllText($owFile); $line=[regex]::Match($owText,'(?m)^::OW_BOOTSTRAP ([A-Za-z0-9+/=]+)\r?$'); if (!$line.Success) { throw 'Incomplete Openwe installer.' }; & ([ScriptBlock]::Create([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($line.Groups[1].Value)))) } catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }"
+exit /b %errorlevel%

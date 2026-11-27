@@ -1,0 +1,25 @@
+{
+  "outbounds": [
+    {
+      "protocol": "wireguard",
+      "settings": {
+        "secretKey": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=",
+        "address": ["192.0.2.2/32"],
+        "mtu": 1280,
+        "peers": [
+          {
+            "endpoint": "192.0.2.1:500",
+            "publicKey": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=",
+            "allowedIPs": ["0.0.0.0/0"]
+          }
+        ]
+      },
+      "streamSettings": {"sockopt": {"dialerProxy": "noise"}}
+    },
+    {
+      "protocol": "freedom",
+      "tag": "noise",
+      "settings": {"noises": [{"type": "hex", "packet": "00"}]}
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+[Unit]
+Description=Openwe
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/openwe/openwe --login-startup
+TimeoutStartSec=3min
+
+[Install]
+WantedBy=default.target

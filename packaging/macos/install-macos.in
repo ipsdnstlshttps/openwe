@@ -1,0 +1,31 @@
+set -eu
+umask 077
+
+if [ "$(uname -s)/$(uname -m)" != Darwin/arm64 ]; then
+  printf 'Этот установщик предназначен для macOS на Apple Silicon.\n' >&2
+  exit 1
+fi
+if [ "$#" -gt 1 ]; then
+  printf 'Параметры установки: --login-startup или --no-login-startup.\n' >&2
+  exit 2
+fi
+case "${1:-}" in
+  --login-startup|--no-login-startup|"") ;;
+  *) printf 'Параметры установки: --login-startup или --no-login-startup.\n' >&2; exit 2 ;;
+esac
+
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+trap 'exit 1' HUP INT TERM
+payload_line=$(/usr/bin/awk '/^__OPENWE_PAYLOAD__$/ { print NR + 1; exit }' "$0")
+test -n "$payload_line"
+/usr/bin/tail -n "+$payload_line" "$0" | /usr/bin/base64 -D > "$stage/payload.tar.gz"
+actual=$(/usr/bin/shasum -a 256 < "$stage/payload.tar.gz")
+if [ "${actual%% *}" != "$payload_sha256" ]; then
+  printf 'Установщик повреждён.\n' >&2
+  exit 1
+fi
+/usr/bin/tar -xzf "$stage/payload.tar.gz" -C "$stage"
+OPENWE_INSTALL_AUTO_START=1 /bin/sh "$stage/install-bundle.sh" "$stage" "${1:-}"
+exit 0
+__OPENWE_PAYLOAD__

@@ -1,0 +1,53 @@
+name: Verify Openwe
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            platform: macos-arm64
+            binary: openwe
+          - runner: windows-latest
+            platform: windows-amd64
+            binary: openwe.exe
+          - runner: ubuntu-latest
+            platform: linux-amd64
+            binary: openwe
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go mod verify
+      - run: go test ./...
+      - run: go vet ./...
+      - run: go build -trimpath -o ${{ matrix.binary }} ./cmd/openwe
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: qa-${{ matrix.platform }}
+          path: ${{ matrix.binary }}
+          if-no-files-found: error
+          retention-days: 7
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node scripts/sync-web-demo.mjs --check
+      - run: node site/build.mjs

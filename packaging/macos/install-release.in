@@ -1,0 +1,48 @@
+set -eu
+umask 077
+
+if [ "$(uname -s)/$(uname -m)" != Darwin/arm64 ]; then
+  printf '%s\n' 'Доступна сборка для macOS на Apple Silicon.' >&2
+  exit 1
+fi
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+trap 'exit 1' HUP INT TERM
+download() {
+  /usr/bin/curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+    --max-time 180 --max-filesize "$3" --output "$2" "$1"
+}
+prefix="https://github.com/$repository/releases/latest/download"
+manifest=openwe-darwin-arm64.manifest
+archive=openwe-darwin-arm64.tar.gz
+printf '%s\n' "$public_key" | /usr/bin/base64 -D > "$stage/publisher.pem"
+download "$prefix/$manifest" "$stage/$manifest" 8192
+download "$prefix/$manifest.sig" "$stage/$manifest.sig" 8192
+if ! /usr/bin/openssl dgst -sha256 -verify "$stage/publisher.pem" -signature "$stage/$manifest.sig" "$stage/$manifest" >/dev/null; then
+  printf '%s\n' 'Не удалось подтвердить подпись релиза.' >&2
+  exit 1
+fi
+field() {
+  /usr/bin/awk -v key="$1" '$1==key && NF==2 { print $2 }' "$stage/$manifest"
+}
+check_hash() {
+  digest=$(/usr/bin/shasum -a 256 < "$stage/$1")
+  [ "${digest%% *}" = "$(field "$1")" ]
+}
+[ "$(field platform)" = darwin-arm64 ] && [ "$(field xray-version)" = 26.11.9 ] || exit 1
+size=$(field size)
+case "$size" in ''|*[!0-9]*) exit 1 ;; esac
+[ "$size" -gt 0 ] && [ "$size" -le 134217728 ] || exit 1
+version=$(field version)
+printf '%s\n' "$version" | /usr/bin/grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'
+download "https://github.com/$repository/releases/download/v$version/$archive" "$stage/$archive" "$size"
+[ "$(wc -c < "$stage/$archive" | tr -d ' ')" = "$size" ] && check_hash "$archive" || {
+  printf '%s\n' 'Размер или контрольная сумма комплекта не совпадают.' >&2
+  exit 1
+}
+for file in openwe xray install-bundle.sh; do
+  /usr/bin/tar -xOf "$stage/$archive" "$file" > "$stage/$file"
+  check_hash "$file" || exit 1
+done
+chmod 700 "$stage/openwe" "$stage/xray"
+OPENWE_INSTALL_AUTO_START=1 /bin/sh "$stage/install-bundle.sh" "$stage" "${1:-}"

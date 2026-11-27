@@ -1,0 +1,10 @@
+{
+  "site": "https://openwe.xyz/",
+  "repository": "https://github.com/ipsdnstlshttps/openwe",
+  "installers": {
+    "macOS": "https://openwe.xyz/install.sh",
+    "Windows": "https://openwe.xyz/install.cmd",
+    "Linux": "https://openwe.xyz/install.sh"
+  },
+  "appVersion": "0.1.56"
+}

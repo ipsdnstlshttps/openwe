@@ -1,0 +1,27 @@
+__pycache__/
+*.py[cod]
+.venv/
+.idea/
+.DS_Store
+.tools/
+bin/
+profiles/
+*.private.json
+
+/site/downloads/
+/artifacts/
+/site/dist/
+
+# Local release credentials and signing material
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision
+/site/.vercel/
+/site/.output/
+
+/site/openwe-og-v1.5.png

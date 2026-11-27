@@ -1,0 +1,4 @@
+Apple, Windows и Linux — Font Awesome Free 6.7.2 by Fonticons, Inc.
+Источник https://github.com/FortAwesome/Font-Awesome/tree/6.7.2/svgs/brands
+Лицензия иконок CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Контуры SVG сохранены. Размеры и оттенок назначаются стилями Openwe.

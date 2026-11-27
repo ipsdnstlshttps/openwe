@@ -1,0 +1,19 @@
+[Unit]
+Description=Openwe TUN
+After=network.target systemd-resolved.service
+Wants=systemd-resolved.service
+
+[Service]
+Type=exec
+ExecStart=/usr/local/lib/openwe/openwe --linux-service %i /usr/local/lib/openwe/xray
+RuntimeDirectory=openwe
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=restart
+UMask=0077
+KillMode=mixed
+TimeoutStopSec=12s
+Restart=on-failure
+RestartSec=2s
+
+[Install]
+WantedBy=multi-user.target
