@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
@@ -36,7 +37,7 @@ func TestRecoveryJournalIsBoundToBootAndOwner(t *testing.T) {
 	if err := journal.Save(Intent{Profile: p, Name: "Built-in", ResumeAfterVPN: true}); err != nil {
 		t.Fatal(err)
 	}
-	if info, err := os.Stat(journal.Path); err != nil || info.Mode().Perm() != 0600 {
+	if info, err := os.Stat(journal.Path); err != nil || (runtime.GOOS != "windows" && info.Mode().Perm() != 0600) {
 		t.Fatalf("invalid journal: %v %v", info, err)
 	}
 	if intent, ok := journal.Load(); !ok || intent.Name != "Built-in" || !intent.ResumeAfterVPN {

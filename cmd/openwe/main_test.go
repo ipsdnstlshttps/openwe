@@ -10,6 +10,7 @@ import (
 func TestDefaultProfileDoesNotInventOrScanProfiles(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	t.Setenv("APPDATA", home)
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, "config"))
 	if got := defaultProfile(); got != "" {
 		t.Fatal("missing default profile should not select a file")
@@ -18,10 +19,11 @@ func TestDefaultProfileDoesNotInventOrScanProfiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if runtime.GOOS == "windows" {
-		t.Skip("macOS first")
+	directory := "openwe"
+	if runtime.GOOS == "darwin" {
+		directory = "egg"
 	}
-	path := filepath.Join(base, "egg", "profile.json")
+	path := filepath.Join(base, directory, "profile.json")
 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 		t.Fatal(err)
 	}

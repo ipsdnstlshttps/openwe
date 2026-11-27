@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -149,7 +150,7 @@ func TestCatalogPreservesNamesAndCancelsOldResume(t *testing.T) {
 	if got := reopened.ProfileRows(); len(got) != 2 || got[1].ID != next || got[1].Name != "Renamed" || !got[1].Selected {
 		t.Fatal("profile identity or selection changed after reload")
 	}
-	if info, err := os.Stat(c.CatalogPath); err != nil || info.Mode().Perm() != 0600 {
+	if info, err := os.Stat(c.CatalogPath); err != nil || (runtime.GOOS != "windows" && info.Mode().Perm() != 0600) {
 		t.Fatal("profile file permissions", err)
 	}
 }

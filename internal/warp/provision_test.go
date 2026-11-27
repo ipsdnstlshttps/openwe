@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -109,7 +110,7 @@ func TestPrepareResumesActivationAndSavesOnlyWorkingCandidate(t *testing.T) {
 	}
 	for _, name := range []string{"warp-registration.json", profile.GeneratedWARPFilename} {
 		info, err := os.Stat(filepath.Join(dir, name))
-		if err != nil || info.Mode().Perm() != 0600 {
+		if err != nil || (runtime.GOOS != "windows" && info.Mode().Perm() != 0600) {
 			t.Fatalf("%s permissions were not private: %v", name, err)
 		}
 	}
