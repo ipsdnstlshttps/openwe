@@ -21,7 +21,11 @@ html,body{margin:0;background:transparent;overflow:hidden}body{font:14px/1.5 Int
 #profileNotice{margin-top:auto}
 #rulesMessage:empty{display:none}
 @media(max-width:500px){
+.viewport{height:calc(16.5 * var(--lh))}
 #home .prompt{align-items:flex-start}
+#home .bottom:has(.menu:not([hidden])){flex:0 1 auto;display:flex;flex-direction:column}
+#home .menu{min-height:var(--lh)}
+#home .prompt,#inputRule,#menuHint{flex-shrink:0}
 #home .prompt,.footer .hint,#profileKeys{min-height:calc(2 * var(--lh))}
 }
 </style></head><body><main><div class="controls" hidden><label>Тема <select id="theme"><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label><label>Сетка <select id="size"><option value="84,23">84 × 23</option><option value="72,24">72 × 24</option><option value="72,40">72 × 40</option><option value="40,20">40 × 20</option><option value="24,8">24 × 8</option></select></label><label>Состояние <select id="state"><option>connected</option><option>processing</option><option>connecting</option><option>disconnecting</option><option>disconnected</option><option>failed</option></select></label><button id="first">Первый запуск</button><button id="fail">Сбой</button><button id="vpn">Конфликт VPN</button><button id="menuTest">Меню /</button></div><div class="controls" hidden><button data-page="home">Главный экран</button><button data-page="puff">/puff</button><button data-page="logs">/logs</button><button data-page="rules">/rules</button><label><input type="checkbox" id="capStartup" checked> Автозапуск поддерживается (демо)</label><label><input type="checkbox" id="capRoute" checked> Роутинг готов (демо)</label></div><div class="terminal-wrap"><div id="term" class="term light" style="--cols:84;--rows:23"><div class="chrome" aria-hidden="true"><i></i><i></i><i></i></div><div class="viewport" id="viewport" tabindex="0">
