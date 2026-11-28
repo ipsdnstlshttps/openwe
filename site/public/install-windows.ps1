@@ -20,8 +20,9 @@ try {
     if ($hashes.Count -ne 1 -or (Get-FileHash -LiteralPath $bundle -Algorithm SHA256).Hash -ine ($hashes[0] -split '\s+')[0]) {
         throw 'Openwe installer checksum mismatch.'
     }
-    $content = [IO.File]::ReadAllText($bundle)
-    $payload = [regex]::Match($content, '(?m)^::OW_BOOTSTRAP ([A-Za-z0-9+/=]+)\r?$')
+    $owFile = $bundle
+    $owText = [IO.File]::ReadAllText($owFile)
+    $payload = [regex]::Match($owText, '(?m)^::OW_BOOTSTRAP ([A-Za-z0-9+/=]+)\r?$')
     if (!$payload.Success) { throw 'Incomplete Openwe installer.' }
     $installer = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($payload.Groups[1].Value))
     & ([ScriptBlock]::Create($installer))
