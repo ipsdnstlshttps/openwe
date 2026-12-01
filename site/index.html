@@ -58,7 +58,7 @@ const platforms={
   Linux:{url:null,meta:'Выполни команду в терминале',shortcut:'Приложения → Терминал'},
 };
 const copy=document.getElementById('copy'),cmd=document.getElementById('command'),phrase=document.getElementById('installPhrase'),meta=document.getElementById('platformMeta'),shortcut=document.getElementById('platformShortcut');let activeOS='macOS',copyTimer;const originalIcon=copy.innerHTML;
-function commandFor(os){const url=platforms[os].url||(os==='Windows'?'<адрес>/install.cmd':'<адрес>/install.sh');return os==='Windows'?`curl.exe -fL "${url}" -o "%TEMP%\\openwe-install.cmd" && call "%TEMP%\\openwe-install.cmd"`:`curl -fsSL ${url} | sh`}
+function commandFor(os){const url=platforms[os].url||(os==='Windows'?'<адрес>/install.cmd':'<адрес>/install.sh');return os==='Windows'?`curl.exe -fsSL "${url}" -o "%TEMP%\\openwe-install.cmd" && call "%TEMP%\\openwe-install.cmd"`:`curl -fsSL ${url} | sh`}
 
 // Invisible grid items reserve the maximum wrapped height without showing extra content.
 for(const os of Object.keys(platforms)){const el=document.createElement('code');el.className='command-measure';el.setAttribute('aria-hidden','true');el.textContent=commandFor(os);cmd.parentElement.append(el)}

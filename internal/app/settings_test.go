@@ -27,6 +27,9 @@ func TestAutorunPersistsAndConnectsOnlyWhenEnabled(t *testing.T) {
 	if !first.autorun {
 		t.Fatal("autoconnect must default on for a fresh install")
 	}
+	if !first.resumeAfterVPN || first.UsesFullWARP() {
+		t.Fatal("fresh settings must resume after VPN and route by rules")
+	}
 	if err := first.SetPuffSetting(context.Background(), "auto", true); err != nil {
 		t.Fatal(err)
 	}
@@ -226,7 +229,7 @@ func TestResumeVPNPreferencePersistsWithOtherSettings(t *testing.T) {
 	if err := c.InitSettings(path); err != nil {
 		t.Fatal(err)
 	}
-	if option := c.PuffSettings().ResumeVPN; !option.Available || option.Enabled {
+	if option := c.PuffSettings().ResumeVPN; !option.Available || !option.Enabled || !a.resume {
 		t.Fatalf("unexpected default: %+v", option)
 	}
 	if err := c.SetPuffSetting(ctx, "resume-vpn", true); err != nil || !a.resume {
@@ -242,6 +245,13 @@ func TestResumeVPNPreferencePersistsWithOtherSettings(t *testing.T) {
 	}
 	if err := reopened.SetPuffSetting(ctx, "resume-vpn", false); err != nil || b.resume {
 		t.Fatalf("disable resume: %v", err)
+	}
+	preserved := &resumeSettingsAdapter{}
+	if err := InitializeInstallSettings(filepath.Dir(path), true); err != nil {
+		t.Fatal(err)
+	}
+	if err := New(preserved, nil).InitSettings(path); err != nil || preserved.resume || !preserved.full {
+		t.Fatalf("reinstall changed saved preferences: %v", err)
 	}
 }
 

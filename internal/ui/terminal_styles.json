@@ -1,0 +1,7 @@
+{
+  "active": {"marker":"·","ascii":".","dark":"#f5c47c","light":"#976011"},
+  "success": {"marker":"●","ascii":"*","dark":"#86dcb3","light":"#187c54"},
+  "failure": {"marker":"!","ascii":"!","dark":"#f2a1aa","light":"#b23855"},
+  "idle": {"marker":"○","ascii":"o","dark":"#969aa8","light":"#666b77"},
+  "waiting": {"marker":"Ⅱ","ascii":"||","dark":"#f5c47c","light":"#976011"}
+}

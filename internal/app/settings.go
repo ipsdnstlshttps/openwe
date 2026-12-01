@@ -27,6 +27,7 @@ func (c *Controller) InitSettings(path string) error {
 	}
 	if os.IsNotExist(err) {
 		value.Autorun = true
+		value.ResumeAfterVPN = true
 	}
 	c.mu.Lock()
 	c.SettingsPath = path

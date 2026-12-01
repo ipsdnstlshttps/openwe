@@ -1,6 +1,8 @@
 package ui
 
 import (
+	_ "embed"
+	"encoding/json"
 	"math/rand/v2"
 	"strings"
 
@@ -58,46 +60,49 @@ func terminalMargin(width int) int {
 	return 0
 }
 
-func stateMarker(status string, profile termenv.Profile) string {
-	switch status {
+type terminalStatusStyle struct {
+	Marker, ASCII, Dark, Light string
+}
+
+//go:embed terminal_styles.json
+var terminalStylesJSON []byte
+
+var terminalStyles = func() map[string]terminalStatusStyle {
+	var styles map[string]terminalStatusStyle
+	if err := json.Unmarshal(terminalStylesJSON, &styles); err != nil {
+		panic(err)
+	}
+	return styles
+}()
+
+func statusStyle(state string) terminalStatusStyle {
+	switch statusText(state) {
 	case "connected":
-		if profile != termenv.Ascii {
-			return "●"
-		}
-		return "*"
-	case "disconnected":
-		if profile != termenv.Ascii {
-			return "○"
-		}
-		return "o"
+		return terminalStyles["success"]
 	case "failed":
-		return "!"
+		return terminalStyles["failure"]
+	case "disconnected":
+		return terminalStyles["idle"]
 	case "waiting":
-		if profile != termenv.Ascii {
-			return "Ⅱ"
-		}
-		return "||"
+		return terminalStyles["waiting"]
 	default:
-		if profile != termenv.Ascii {
-			return "·"
-		}
-		return "."
+		return terminalStyles["active"]
 	}
 }
 
-const connectingDark, connectingLight = "#f5c47c", "#976011"
+func stateMarker(status string, profile termenv.Profile) string {
+	style := statusStyle(status)
+	if profile == termenv.Ascii {
+		return style.ASCII
+	}
+	return style.Marker
+}
+
+var connectingDark, connectingLight = statusColors("connecting")
 
 func statusColors(state string) (dark, light string) {
-	switch statusText(state) {
-	case "connected":
-		return "#86dcb3", "#187c54"
-	case "failed":
-		return "#f2a1aa", "#b23855"
-	case "disconnected":
-		return "#969aa8", "#666b77"
-	default:
-		return connectingDark, connectingLight
-	}
+	style := statusStyle(state)
+	return style.Dark, style.Light
 }
 
 func (t dashboardTheme) status(state, text string) string {
@@ -109,11 +114,14 @@ func (t dashboardTheme) status(state, text string) string {
 }
 
 func layoutDashboard(width, height int, theme dashboardTheme, state, phrase string, frame int, reaction bool) dashboardLayout {
-	status := statusText(state)
-	if status == "" {
-		status = "disconnected"
+	return layoutDashboardHeader(width, height, theme, state, statusText(state), phrase, frame, reaction)
+}
+
+func layoutDashboardHeader(width, height int, theme dashboardTheme, state, label, phrase string, frame int, reaction bool) dashboardLayout {
+	if label == "" {
+		label = "disconnected"
 	}
-	status = stateMarker(status, theme.colors) + " " + status
+	status := stateMarker(state, theme.colors) + " " + label
 	margin := strings.Repeat(" ", terminalMargin(width))
 	prefix, sprite := margin, []string(nil)
 	padding := 0

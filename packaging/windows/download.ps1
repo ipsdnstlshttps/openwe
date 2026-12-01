@@ -6,7 +6,10 @@ $folder = Join-Path ([IO.Path]::GetTempPath()) ('openwe-' + [Guid]::NewGuid().To
 [IO.Directory]::CreateDirectory($folder) | Out-Null
 try {
     $owFile = Join-Path $folder 'bundle.cmd'
-    Invoke-WebRequest -Uri $asset.url -UseBasicParsing -TimeoutSec 180 -OutFile $owFile
+    Write-Host 'Скачиваю Openwe…'
+    & curl.exe --fail --location --progress-bar --retry 2 --max-time 180 $asset.url -o $owFile
+    if ($LASTEXITCODE -ne 0) { throw 'Не удалось скачать комплект Openwe.' }
+    Write-Host 'Проверяю контрольную сумму…'
     $data = [IO.File]::ReadAllBytes($owFile)
     $algorithm = [Security.Cryptography.SHA256]::Create()
     try { $digest = [BitConverter]::ToString($algorithm.ComputeHash($data)).Replace('-', '').ToLowerInvariant() }

@@ -179,7 +179,8 @@ func RefreshStandardRoutes(path string) error {
 		return err
 	}
 	updated := removeShippedVoiceRoutes(text)
-	previousDefaults, _, _ := strings.Cut(defaultRoutes, "\n# GitHub\n")
+	release056, _, _ := strings.Cut(defaultRoutes, "\n# AnyDesk\n")
+	previousDefaults, _, _ := strings.Cut(release056, "\n# GitHub\n")
 	legacyDefaults := strings.Replace(previousDefaults, "\n95.161.76.100/32\n", "\n", 1)
 	original, _, _ := strings.Cut(legacyDefaults, "\n# Claude\n")
 	normalized := strings.TrimSpace(strings.ReplaceAll(strings.TrimPrefix(updated, "\ufeff"), "\r\n", "\n"))
@@ -192,7 +193,8 @@ func RefreshStandardRoutes(path string) error {
 	normalized = strings.Replace(normalized, "# Telegram Desktop (core.telegram.org/resources/cidr.txt)", "# Telegram Desktop", 1)
 	normalized = strings.Replace(normalized, "\n# ChatGPT\n", "\n# ChatGPT и Codex\n", 1)
 	if normalized == strings.TrimSpace(original) || normalized == strings.TrimSpace(legacyDefaults) ||
-		normalized == strings.TrimSpace(previousDefaults) || normalized == strings.TrimSpace(defaultRoutes) ||
+		normalized == strings.TrimSpace(previousDefaults) || normalized == strings.TrimSpace(release056) ||
+		normalized == strings.TrimSpace(defaultRoutes) ||
 		isPreviousDefault(path, text) {
 		if text != defaultRoutes {
 			if err := SaveRoutesText(path, defaultRoutes); err != nil {

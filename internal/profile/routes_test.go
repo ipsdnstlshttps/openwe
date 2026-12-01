@@ -108,7 +108,8 @@ func TestDefaultRoutesCoverTelegramDesktopBootstrap(t *testing.T) {
 }
 
 func TestRefreshStandardRoutesPreservesCustomizedFiles(t *testing.T) {
-	withoutGitHub, _, _ := strings.Cut(defaultRoutes, "\n# GitHub\n")
+	release056, _, _ := strings.Cut(defaultRoutes, "\n# AnyDesk\n")
+	withoutGitHub, _, _ := strings.Cut(release056, "\n# GitHub\n")
 	previous := strings.Replace(withoutGitHub, "\n95.161.76.100/32\n", "\n", 1)
 	old, _, _ := strings.Cut(previous, "\n# Claude\n")
 	const userVoice = "\n# ChatGPT Voice\n192.0.2.47/32\n"
@@ -117,6 +118,8 @@ func TestRefreshStandardRoutesPreservesCustomizedFiles(t *testing.T) {
 	}{
 		{"legacy default", "# Ресурсы, которые egg направляет через WARP.\n" + old, defaultRoutes},
 		{"same defaults", defaultRoutes, defaultRoutes},
+		{"0.1.56 defaults without stamp", release056, defaultRoutes},
+		{"customized 0.1.56", release056 + userVoice, release056 + userVoice},
 		{"previous defaults without stamp", previous, defaultRoutes},
 		{"0.1.47 defaults without stamp", withoutGitHub, defaultRoutes},
 		{"edited previous default", previous + userVoice, previous + userVoice},

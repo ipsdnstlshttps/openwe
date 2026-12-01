@@ -115,3 +115,16 @@ domain:ngrok-free.dev
 domain:ngrok-free.pizza
 domain:ngrok.io
 domain:ngrok-agent.com
+
+# AnyDesk
+domain:anydesk.com
+
+# Vercel
+domain:vercel.com
+domain:vercel.app
+domain:vercel.sh
+domain:vercel-dns.com
+domain:vercel-dns-0.com
+domain:vercel-storage.com
+domain:vercel-scripts.com
+domain:vercel-insights.com

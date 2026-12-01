@@ -7,6 +7,31 @@ $directory = $null
 $restoreService = $false
 $deletedService = $false
 
+$phase = 0
+$drawn = 0
+$exitCode = 0
+$frames = $null
+function Show-Removal([int]$index) {
+    if (!$script:frames) {
+        $encoded = [IO.MemoryStream]::new([Convert]::FromBase64String($owFrames))
+        $gzip = [IO.Compression.GZipStream]::new($encoded, [IO.Compression.CompressionMode]::Decompress)
+        $reader = [IO.StreamReader]::new($gzip)
+        try { $script:frames = ConvertFrom-Json -InputObject $reader.ReadToEnd() }
+        finally { $reader.Dispose() }
+    }
+    $vt = ($env:WT_SESSION -or $Host.UI.SupportsVirtualTerminal) -and !$env:NO_COLOR -and
+        ![Console]::IsOutputRedirected -and [Console]::WindowWidth -ge 60
+    if ($vt) { [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false) }
+    $row = if ($vt) { 0 } else { 1 }
+    $frame = $script:frames[$row][$index]
+    if ($vt -and $script:drawn) {
+        $escape = [string][char]27
+        [Console]::Write("$escape[$($script:drawn)F$escape[J")
+    }
+    [Console]::WriteLine($frame.Replace("`n", "`r`n"))
+    $script:drawn = ($frame -split "`n").Count
+}
+
 function Read-InstallationOwnerSettings($root, $sid, $directory) {
     $run = $root.OpenSubKey($sid + '\SOFTWARE\Microsoft\Windows\CurrentVersion\Run', $true)
     if ($run) {
@@ -44,6 +69,7 @@ function Read-InstallationOwnerSettings($root, $sid, $directory) {
 }
 
 try {
+    Show-Removal $phase
     $admin = [Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdentity]::GetCurrent())
     if (!$admin.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
         throw 'Для удаления системной службы Openwe нужны права администратора.'
@@ -96,6 +122,8 @@ try {
         throw 'Не удалось подтвердить существующую установку Openwe.'
     }
 
+    $phase = 1
+    Show-Removal $phase
     $service = Get-Service -Name Openwe
     try {
         $restoreService = $service.Status -ne 'Stopped'
@@ -117,12 +145,14 @@ try {
     & (Join-Path ([Environment]::SystemDirectory) 'sc.exe') delete Openwe | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Не удалось удалить системную службу Openwe.' }
     $deletedService = $true
+    $phase = 2
+    Show-Removal $phase
     Remove-Item -LiteralPath $backup -Recurse -Force
 
     $users = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::Users, [Microsoft.Win32.RegistryView]::Registry64)
     try { Read-InstallationOwnerSettings $users $owner $directory }
     finally { $users.Dispose() }
-    Write-Host 'Openwe удалён. Профили, правила и настройки сохранены.'
+    Show-Removal 3
 } catch {
     if (!$deletedService) {
         try {
@@ -130,13 +160,16 @@ try {
             if ($restoreService) { Start-Service -Name Openwe }
         } catch { [Console]::Error.WriteLine($_.Exception.Message) }
     }
+    Show-Removal ($phase + 4)
     [Console]::Error.WriteLine($_.Exception.Message)
     if ($deletedService -and $backup -and (Test-Path -LiteralPath $backup)) {
         [Console]::Error.WriteLine('Оставшиеся файлы Openwe: ' + $backup)
     }
-    Read-Host 'Нажмите Enter, чтобы закрыть окно' | Out-Null
-    exit 1
+    $exitCode = 1
 } finally {
     if ($locked) { $lock.ReleaseMutex() }
     if ($lock) { $lock.Dispose() }
 }
+
+if (![Console]::IsInputRedirected) { Read-Host 'Нажмите Enter, чтобы закрыть окно' | Out-Null }
+exit $exitCode
