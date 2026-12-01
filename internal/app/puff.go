@@ -185,5 +185,5 @@ func (c *Controller) setRouting(ctx context.Context, full bool) error {
 // the initial autoconnect policy before a login agent can start.
 func InitializeInstallSettings(directory string, fresh bool) error {
 	path := filepath.Join(directory, "settings.json")
-	return createSettings(path, settings{Autorun: fresh, ResumeAfterVPN: true})
+	return createSettings(path, settings{Autorun: fresh})
 }

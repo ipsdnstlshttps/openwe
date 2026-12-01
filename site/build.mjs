@@ -63,20 +63,9 @@ await copyFile(at('puff.svg'), at('dist/puff.svg'));
 if (site) await copyFile(at('openwe-og-final.png'), at('dist/openwe-og-final.png'));
 else await rm(at('dist/openwe-og-final.png'), { force: true });
 
-const { sprite, palettes, terminalCellWidth } = JSON.parse(await readFile(at('assets/installer-puff.json'), 'utf8'));
-const styles = JSON.parse(await readFile(at('assets/terminal-styles.json'), 'utf8'));
-const rgb = hex => hex.slice(1).match(/../g).map(value => parseInt(value, 16)).join(';');
-function terminalDesign(template, escape) {
-  const pixel = ' '.repeat(terminalCellWidth);
-  const puff = sprite.map(row => Array.from(row, value => value === '.' ? pixel :
-    escape + '[48;2;' + rgb(palettes.processing[Number(value)]) + 'm' + pixel + escape + '[0m').join('')).join('\n');
-  return template.replace('__OW_PUFF__', () => puff).replace(/__OW_(ACTIVE|SUCCESS|FAILURE|IDLE)_(DARK|LIGHT|MARKER)__/g,
-    (_, key, field) => field === 'MARKER' ? styles[key.toLowerCase()].marker : rgb(styles[key.toLowerCase()][field.toLowerCase()]));
-}
-const unix = await readFile(at('public/install.sh'), 'utf8');
-await writeFile(at('dist/install.sh'), terminalDesign(unix, '\\033'));
-const windows = terminalDesign(await readFile(at('public/install-windows.ps1'), 'utf8'), '~');
+await copyFile(at('public/install.sh'), at('dist/install.sh'));
+const windows = await readFile(at('public/install-windows.ps1'));
 const wrapper = await readFile(at('public/windows-wrapper.cmd.in'), 'utf8');
 await writeFile(at('dist/install.cmd'),
   wrapper.trimEnd().replace(/\r?\n/g, '\r\n') +
-  '\r\n::OW_BOOTSTRAP ' + Buffer.from(windows).toString('base64') + '\r\n');
+  '\r\n::OW_BOOTSTRAP ' + windows.toString('base64') + '\r\n');

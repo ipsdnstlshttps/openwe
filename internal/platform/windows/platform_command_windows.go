@@ -11,13 +11,11 @@ import (
 	"openwe/internal/core"
 	"openwe/internal/core/tun/windows"
 	"openwe/internal/profile"
-	"openwe/internal/ui"
 )
 
 func Command() (int, bool) {
 	if len(os.Args) == 2 && os.Args[1] == "--uninstall" {
 		if err := uninstallWindows(); err != nil {
-			ui.NewRemovalProgress().Finish(err)
 			fmt.Fprintln(os.Stderr, "openwe:", err)
 			return 1, true
 		}

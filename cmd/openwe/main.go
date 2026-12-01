@@ -9,7 +9,6 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
-	"runtime"
 	"syscall"
 	"time"
 
@@ -43,15 +42,6 @@ func prepareWARP(ctx context.Context, corePath, directory string) (profile.Profi
 		_, err := proxy.TestProfile(ctx, p)
 		return err
 	})
-}
-
-func terminalContext(independent bool) (context.Context, context.CancelFunc) {
-	if runtime.GOOS == "windows" && independent {
-		// Console close has a system deadline. Let Windows terminate this client;
-		// the service owns the tunnel and continues independently.
-		return signal.NotifyContext(context.Background(), os.Interrupt)
-	}
-	return signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 }
 
 func run() int {
@@ -92,7 +82,7 @@ func run() int {
 		return 0
 	}
 	if *demo {
-		ctx, cancel := terminalContext(true)
+		ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 		defer cancel()
 		if err := ui.RunDemo(ctx); err != nil && ctx.Err() == nil {
 			fmt.Fprintln(os.Stderr, "openwe:", err)
@@ -110,7 +100,7 @@ func run() int {
 	if *prepare {
 		path, err := profile.DefaultPath()
 		if err == nil {
-			ctx, cancel := terminalContext(false)
+			ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 			defer cancel()
 			_, err = prepareWARP(ctx, *corePath, filepath.Dir(path))
 		}
@@ -142,7 +132,7 @@ func run() int {
 		fmt.Fprintln(os.Stderr, "openwe: режим tun или proxy")
 		return 2
 	}
-	ctx, cancel := terminalContext(*mode == "tun" && !*login)
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 	adapter, refresh, detach, err := platformAdapter(ctx, *mode, *corePath, *banner, *login)
 	if err != nil {

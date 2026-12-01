@@ -3,7 +3,6 @@ package ui
 import (
 	"context"
 	"errors"
-	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -101,13 +100,7 @@ func newTeaModel(ctx context.Context, handle Handler, feed StatusFeed) *teaModel
 
 func runTeaModel(m *teaModel) error {
 	ctx := m.ctx
-	options := []tea.ProgramOption{tea.WithContext(ctx), tea.WithAltScreen(), tea.WithMouseCellMotion(), tea.WithReportFocus()}
-	if runtime.GOOS == "windows" {
-		// The parent context already handles Ctrl+C. Keep the system's default
-		// handling of window close events.
-		options = append(options, tea.WithoutSignalHandler())
-	}
-	_, err := tea.NewProgram(m, options...).Run()
+	_, err := tea.NewProgram(m, tea.WithContext(ctx), tea.WithAltScreen(), tea.WithMouseCellMotion(), tea.WithReportFocus()).Run()
 	if errors.Is(err, tea.ErrProgramKilled) && ctx.Err() != nil {
 		return nil
 	}

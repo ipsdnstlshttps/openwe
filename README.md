@@ -30,7 +30,7 @@ curl -fsSL https://openwe.xyz/install.sh | sh
 Windows x64, в командной строке CMD:
 
 ```cmd
-curl.exe -fsSL https://openwe.xyz/install.cmd -o "%TEMP%\openwe-install.cmd" && call "%TEMP%\openwe-install.cmd"
+curl.exe -fL https://openwe.xyz/install.cmd -o "%TEMP%\openwe-install.cmd" && call "%TEMP%\openwe-install.cmd"
 ```
 
 Установка требует прав администратора. Скрипты загружают последний стабильный выпуск и проверяют его SHA-256. [GitHub Releases](https://github.com/ipsdnstlshttps/openwe/releases)

@@ -20,7 +20,6 @@ import (
 	"openwe/internal/core/tun/macos"
 	"openwe/internal/platform"
 	"openwe/internal/profile"
-	"openwe/internal/ui"
 )
 
 func DefaultCore() string {
@@ -99,27 +98,20 @@ func Command() (int, bool) {
 	}
 
 	if len(os.Args) == 2 && os.Args[1] == "--uninstall" {
-		progress := ui.NewRemovalProgress()
-		progress.Step(ui.RemovalCheck)
 		home, err := os.UserHomeDir()
 		if err == nil {
-			progress.Step(ui.RemovalSystem)
 			err = uninstallOpenwe(home, func() error {
 				if err := macos.UninstallHelper(); err != nil {
 					return err
 				}
-				if err := macos.NewLoginAgent(home).Set(context.Background(), false); err != nil {
-					return err
-				}
-				progress.Step(ui.RemovalFiles)
-				return nil
+				return macos.NewLoginAgent(home).Set(context.Background(), false)
 			})
 		}
-		progress.Finish(err)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "openwe:", err)
 			return 1, true
 		}
+		fmt.Println("Openwe удалён. Профиль WARP и настройки сохранены.")
 		return 0, true
 	}
 

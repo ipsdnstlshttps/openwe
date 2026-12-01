@@ -37,5 +37,5 @@ if ($env:OPENWE_INSTALL_NO_START -eq '1') {
     exit 0
 }
 & $program --start-tray
-Start-Process -FilePath $program
-exit 0
+& $program
+exit $LASTEXITCODE

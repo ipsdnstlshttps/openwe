@@ -19,7 +19,6 @@ import (
 	"openwe/internal/core/tun/linux"
 	"openwe/internal/platform"
 	"openwe/internal/profile"
-	"openwe/internal/ui"
 )
 
 func Command(defaultProfile func() string) (int, bool) {
@@ -43,10 +42,7 @@ func Command(defaultProfile func() string) (int, bool) {
 		case "--linux-check-idle", "--linux-cancel-maintenance":
 			err = changeMaintenance(os.Args[1] == "--linux-check-idle")
 		case "--uninstall":
-			progress := ui.NewRemovalProgress()
-			progress.Step(ui.RemovalCheck)
-			err = uninstall(progress)
-			progress.Finish(err)
+			err = uninstall()
 		}
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "openwe:", err)
@@ -135,7 +131,7 @@ func changeMaintenance(enable bool) error {
 	return nil
 }
 
-func uninstall(progress *ui.RemovalProgress) error {
+func uninstall() error {
 	if os.Geteuid() == 0 {
 		return errors.New("запустите удаление от пользователя, который устанавливал Openwe")
 	}
@@ -148,21 +144,18 @@ func uninstall(progress *ui.RemovalProgress) error {
 	if !ok || stat.Uid != 0 || !info.Mode().IsRegular() || info.Mode().Perm()&022 != 0 {
 		return errors.New("не удалось подтвердить системный установщик Openwe")
 	}
-	progress.Step(ui.RemovalSystem)
 	cmd := exec.Command("sudo", manager, "uninstall")
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
-	err = cmd.Run()
-	progress.Refresh()
-	if err != nil {
-		return fmt.Errorf("удаление системных компонентов Openwe не завершено: %w", err)
+	if err := cmd.Run(); err != nil {
+		return errors.New("удаление системных компонентов Openwe не завершено")
 	}
-	progress.Step(ui.RemovalFiles)
 	if agent, err := loginAgentForUser(); err == nil {
 		// The system unit has already been removed. Remove only our user's link.
 		if err := agent.Set(context.Background(), false); err != nil {
 			fmt.Fprintln(os.Stderr, "Openwe:", err)
 		}
 	}
+	fmt.Println("Openwe удалён. Профили, правила и настройки сохранены.")
 	return nil
 }
 
